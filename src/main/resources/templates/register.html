@@ -3,89 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050d0a">
     <title>Регистрация — JolShare KG</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>body{font-family:"DM Sans",sans-serif}label{display:block}</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/jolshare.css?v=3">
 </head>
-<body class="min-h-screen bg-[#f4f6f2] text-[#14211c]">
-<header class="bg-[#101815] px-5 py-4 text-white">
-    <a href="/" class="mx-auto block max-w-3xl text-xl font-extrabold">JolShare <span class="text-[#a7f3c4]">KG</span></a>
+<body>
+<header class="nav">
+    <div class="wrap nav-inner">
+        <a href="/" class="brand"><span class="brand-mark">J</span>JolShare <span class="brand-kg">KG</span></a>
+        <a href="/login" class="btn btn-ghost">Войти</a>
+    </div>
 </header>
-<main class="mx-auto max-w-3xl px-5 py-9">
-    <a href="/" class="text-sm font-semibold text-[#218553]">← На главную</a>
-    <section class="mt-4 rounded-[26px] border border-[#e4e9e3] bg-white p-6 shadow-sm sm:p-9">
-        <p class="text-xs font-bold uppercase tracking-[.16em] text-[#25834f]">Присоединяйтесь к городу</p>
-        <h1 class="mt-2 text-3xl font-extrabold">Создать аккаунт</h1>
-        <p class="mt-2 text-sm text-[#738078]">Для жителей, пассажиров и водителей Бишкека.</p>
+<main class="wrap-mid auth">
+    <a href="/" class="back reveal">← На главную</a>
+    <section class="card auth-card reveal d1">
+        <div class="kicker">Присоединяйтесь к городу</div>
+        <h1>Создать аккаунт</h1>
+        <p class="lead">Для жителей, пассажиров и водителей Бишкека.</p>
 
-        <form th:action="@{/register}" th:object="${registrationForm}" method="post" class="mt-7 grid gap-5">
-            <label class="text-sm font-semibold">ФИО
-                <input th:field="*{fullName}" autocomplete="name" required maxlength="120"
-                       class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 outline-none focus:border-[#55bd81]">
-                <span th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="mt-1 block text-xs text-red-600"></span>
+        <form th:action="@{/register}" th:object="${registrationForm}" method="post" class="stack">
+            <label class="label">ФИО
+                <input th:field="*{fullName}" autocomplete="name" required maxlength="120" class="field">
+                <span th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="err"></span>
             </label>
 
-            <label class="text-sm font-semibold">Телефон
+            <label class="label">Телефон
                 <input th:field="*{phoneNumber}" type="tel" autocomplete="tel" placeholder="+996700123456"
-                       pattern="\+996[0-9]{9}" required
-                       class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 outline-none focus:border-[#55bd81]">
-                <span th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" class="mt-1 block text-xs text-red-600"></span>
+                       pattern="\+996[0-9]{9}" required class="field">
+                <span th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" class="err"></span>
             </label>
 
-            <label class="text-sm font-semibold">Пароль
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required
-                       class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 outline-none focus:border-[#55bd81]">
-                <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="mt-1 block text-xs text-red-600"></span>
+            <label class="label">Пароль
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required class="field">
+                <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="err"></span>
+                <span class="hint">Не меньше 8 символов.</span>
             </label>
 
-            <label class="text-sm font-semibold">Номер ID-паспорта гражданина КР
+            <label class="label">Номер ID-паспорта гражданина КР
                 <input th:field="*{idPassportNumber}" autocomplete="off" placeholder="14 цифр или AN1234567"
-                       pattern="([0-9]{14}|[A-Za-z]{2}[0-9]{7})" required
-                       class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 uppercase outline-none focus:border-[#55bd81]">
-                <span th:if="${#fields.hasErrors('idPassportNumber')}" th:errors="*{idPassportNumber}" class="mt-1 block text-xs text-red-600"></span>
-                <span class="mt-1 block text-xs font-normal text-[#7b877f]">Номер не сохраняется в открытом виде: хранится только криптографический отпечаток.</span>
+                       pattern="([0-9]{14}|[A-Za-z]{2}[0-9]{7})" required class="field field-upper">
+                <span th:if="${#fields.hasErrors('idPassportNumber')}" th:errors="*{idPassportNumber}" class="err"></span>
+                <span class="hint">Номер не сохраняется в открытом виде: хранится только криптографический отпечаток.</span>
             </label>
 
-            <label class="text-sm font-semibold">Кем вы будете пользоваться JolShare?
-                <select id="member-type" th:field="*{memberType}" required
-                        class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 outline-none focus:border-[#55bd81]">
+            <label class="label">Кем вы будете пользоваться JolShare?
+                <select id="member-type" th:field="*{memberType}" required class="field">
                     <option value="">Выберите роль</option>
                     <option th:each="type : ${memberTypes}" th:value="${type}"
                             th:text="${type.name() == 'DRIVER' ? 'Водитель' : 'Пассажир'}">Пассажир</option>
                 </select>
-                <span th:if="${#fields.hasErrors('memberType')}" th:errors="*{memberType}" class="mt-1 block text-xs text-red-600"></span>
+                <span th:if="${#fields.hasErrors('memberType')}" th:errors="*{memberType}" class="err"></span>
             </label>
 
-            <div id="driver-fields" class="hidden rounded-2xl border border-[#d9e8dc] bg-[#f6faf5] p-5">
-                <h2 class="font-bold">Данные водителя</h2>
-                <p class="mt-1 text-xs text-[#738078]">Заполняются обязательно только для роли «Водитель».</p>
-                <div class="mt-4 grid gap-4">
-                    <label class="text-sm font-semibold">Номер водительского удостоверения
-                        <input th:field="*{driverLicenseNumber}" id="driver-license" autocomplete="off"
-                               class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-white px-4 py-3 outline-none focus:border-[#55bd81]">
-                        <span th:if="${#fields.hasErrors('driverLicenseNumber')}" th:errors="*{driverLicenseNumber}" class="mt-1 block text-xs text-red-600"></span>
+            <div id="driver-fields" class="hidden subcard">
+                <h2>Данные водителя</h2>
+                <p class="card-sub">Заполняются обязательно только для роли «Водитель».</p>
+                <div class="stack" style="margin-top:18px">
+                    <label class="label">Номер водительского удостоверения
+                        <input th:field="*{driverLicenseNumber}" id="driver-license" autocomplete="off" class="field field-upper">
+                        <span th:if="${#fields.hasErrors('driverLicenseNumber')}" th:errors="*{driverLicenseNumber}" class="err"></span>
                     </label>
-                    <label class="text-sm font-semibold">Марка и модель автомобиля
-                        <input th:field="*{carDetails}" id="car-details" placeholder="Например, Toyota Prius"
-                               class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-white px-4 py-3 outline-none focus:border-[#55bd81]">
-                        <span th:if="${#fields.hasErrors('carDetails')}" th:errors="*{carDetails}" class="mt-1 block text-xs text-red-600"></span>
+                    <label class="label">Марка и модель автомобиля
+                        <input th:field="*{carDetails}" id="car-details" placeholder="Например, Toyota Prius" class="field">
+                        <span th:if="${#fields.hasErrors('carDetails')}" th:errors="*{carDetails}" class="err"></span>
                     </label>
-                    <label class="text-sm font-semibold">Государственный номер
+                    <label class="label">Государственный номер
                         <input th:field="*{plateNumber}" id="plate-number" placeholder="01 KG 555 BSH"
-                               pattern="[0-9]{2}\sKG\s[0-9]{3}\s[A-Za-z]{3}"
-                               class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-white px-4 py-3 uppercase outline-none focus:border-[#55bd81]">
-                        <span th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}" class="mt-1 block text-xs text-red-600"></span>
+                               pattern="[0-9]{2}\sKG\s[0-9]{3}\s[A-Za-z]{3}" class="field field-upper">
+                        <span th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}" class="err"></span>
                     </label>
                 </div>
             </div>
 
-            <div class="rounded-xl bg-[#f3f7f2] p-4 text-xs leading-5 text-[#68756e]">
+            <div class="notice">
                 Проверка подтверждает только формат введённых данных. JolShare KG не обращается к государственным реестрам и не подтверждает подлинность документов.
             </div>
-            <button type="submit" class="rounded-xl bg-[#16231d] px-5 py-3.5 font-bold text-white hover:bg-[#263b30]">Создать аккаунт</button>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Создать аккаунт</button>
         </form>
 
-        <p class="mt-5 text-sm text-[#738078]">Уже зарегистрированы? <a href="/login" class="font-bold text-[#218553]">Войти</a></p>
+        <p class="foot-link">Уже зарегистрированы? <a href="/login">Войти</a></p>
     </section>
 </main>
 <script>

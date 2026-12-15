@@ -3,32 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050d0a">
     <title>Вход — JolShare KG</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/jolshare.css?v=3">
 </head>
-<body class="min-h-screen bg-[#f4f6f2] font-sans text-[#14211c]">
-<header class="bg-[#101815] px-5 py-4 text-white">
-    <a href="/" class="mx-auto block max-w-xl text-xl font-extrabold">JolShare <span class="text-[#a7f3c4]">KG</span></a>
+<body>
+<header class="nav">
+    <div class="wrap nav-inner">
+        <a href="/" class="brand"><span class="brand-mark">J</span>JolShare <span class="brand-kg">KG</span></a>
+        <a href="/register" class="btn btn-ghost">Регистрация</a>
+    </div>
 </header>
-<main class="mx-auto max-w-xl px-5 py-10">
-    <a href="/" class="text-sm font-semibold text-[#218553]">← На главную</a>
-    <section class="mt-4 rounded-[26px] border border-[#e4e9e3] bg-white p-6 shadow-sm sm:p-9">
-        <h1 class="text-3xl font-extrabold">Войти в аккаунт</h1>
-        <p class="mt-2 text-sm text-[#738078]">Для бронирования поездки или публикации маршрута.</p>
-        <div th:if="${loginRequired}" class="mt-5 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Войдите, чтобы продолжить.</div>
-        <div th:if="${loginError}" class="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700" th:text="${loginError}"></div>
-        <form action="/login" method="post" class="mt-6 grid gap-4">
-            <label class="text-sm font-semibold">Номер телефона
-                <input name="phoneNumber" type="tel" autocomplete="tel" placeholder="+996700123456" pattern="\+996[0-9]{9}" required
-                       class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 outline-none focus:border-[#55bd81]">
+<main class="wrap-narrow auth">
+    <a href="/" class="back reveal">← На главную</a>
+    <section class="card auth-card reveal d1">
+        <div class="kicker">С возвращением</div>
+        <h1>Войти в аккаунт</h1>
+        <p class="lead">Для бронирования поездки или публикации маршрута.</p>
+        <div th:if="${loginRequired}" class="alert alert-warn" style="margin:22px 0 0">Войдите, чтобы продолжить.</div>
+        <div th:if="${loginError}" class="alert alert-err" style="margin:22px 0 0" th:text="${loginError}"></div>
+        <form action="/login" method="post" class="stack">
+            <label class="label">Номер телефона
+                <input name="phoneNumber" type="tel" autocomplete="tel" placeholder="+996700123456" pattern="\+996[0-9]{9}" required class="field">
             </label>
-            <label class="text-sm font-semibold">Пароль
-                <input name="password" type="password" autocomplete="current-password" required
-                       class="mt-1.5 w-full rounded-xl border border-[#dfe7df] bg-[#fbfcfa] px-4 py-3 outline-none focus:border-[#55bd81]">
+            <label class="label">Пароль
+                <input name="password" type="password" autocomplete="current-password" required class="field">
             </label>
-            <button type="submit" class="rounded-xl bg-[#16231d] px-5 py-3.5 font-bold text-white hover:bg-[#263b30]">Войти</button>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Войти</button>
         </form>
-        <p class="mt-5 text-sm text-[#738078]">Нет аккаунта? <a href="/register" class="font-bold text-[#218553]">Зарегистрироваться</a></p>
+        <p class="foot-link">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
     </section>
 </main>
 </body>

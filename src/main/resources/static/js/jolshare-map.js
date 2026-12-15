@@ -4,9 +4,10 @@ const map = L.map('map', {
     maxBoundsViscosity: 1
 }).setView([42.866, 74.590], 12);
 
+// Плитки OpenStreetMap; тёмными их делает CSS-фильтр (.leaflet-tile-pane в jolshare.css)
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
+    attribution: '&copy; участники OpenStreetMap'
 }).addTo(map);
 
 const routeLayers = new Map();
@@ -14,8 +15,8 @@ const pickupMarkers = L.layerGroup().addTo(map);
 const routeSelectionLayers = L.layerGroup().addTo(map);
 const pickupIcon = L.divIcon({
     className: '',
-    html: '<div style="width:13px;height:13px;background:#f0a346;border:3px solid white;border-radius:50%;box-shadow:0 1px 8px #15231b66"></div>',
-    iconSize: [13, 13],
+    html: '<div class="map-pin"></div>',
+    iconSize: [14, 14],
     iconAnchor: [7, 7]
 });
 let corridorCircle = null;
@@ -46,7 +47,11 @@ fetch('/api/reservations')
 function addRoute(route) {
     const start = [route.originLat, route.originLng];
     const finish = [route.destLat, route.destLng];
-    const line = L.polyline([start, finish], {color: '#20a665', weight: 5, opacity: .84}).addTo(map);
+    // Мягкое свечение под линией маршрута
+    L.polyline([start, finish], {color: '#6ef2a6', weight: 14, opacity: .16, interactive: false}).addTo(map);
+    const line = L.polyline([start, finish], {color: '#6ef2a6', weight: 4, opacity: .95}).addTo(map);
+    L.circleMarker(start, {radius: 4, color: '#050d0a', weight: 2, fillColor: '#6ef2a6', fillOpacity: 1, interactive: false}).addTo(map);
+    L.circleMarker(finish, {radius: 4, color: '#050d0a', weight: 2, fillColor: '#7cc8ff', fillOpacity: 1, interactive: false}).addTo(map);
     const badges = [
         route.idVerified ? 'ID: формат проверен ✓' : '',
         route.licenseVerified ? 'ВУ: формат проверен ✓' : ''
@@ -62,7 +67,7 @@ function addRoute(route) {
 function highlightCorridor(center) {
     if (corridorCircle) map.removeLayer(corridorCircle);
     corridorCircle = L.circle(center, {
-        radius: 600, color: '#19975b', weight: 1.5, fillColor: '#62d692', fillOpacity: .12
+        radius: 600, color: '#6ef2a6', weight: 1.5, fillColor: '#6ef2a6', fillOpacity: .1
     }).addTo(map);
 }
 
@@ -86,7 +91,7 @@ function placeRouteStart(point) {
     L.marker(point, {
         icon: L.divIcon({
             className: '',
-            html: '<div style="background:#15231b;color:white;border:2px solid #a7f3c4;border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap">A · Откуда</div>',
+            html: '<div class="map-tag map-tag-a">A · Откуда</div>',
             iconAnchor: [0, 0]
         })
     }).addTo(routeSelectionLayers);
@@ -101,13 +106,13 @@ function placeRouteEnd(point) {
     L.marker(point, {
         icon: L.divIcon({
             className: '',
-            html: '<div style="background:#15231b;color:white;border:2px solid #f0a346;border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap">B · Куда</div>',
+            html: '<div class="map-tag map-tag-b">B · Куда</div>',
             iconAnchor: [0, 0]
         })
     }).addTo(routeSelectionLayers);
 
     const distanceKm = routeStart.distanceTo(routeEnd) / 1000;
-    L.polyline([routeStart, routeEnd], {color: '#f0a346', weight: 4, dashArray: '8 7'}).addTo(routeSelectionLayers);
+    L.polyline([routeStart, routeEnd], {color: '#ffb35c', weight: 4, dashArray: '8 7'}).addTo(routeSelectionLayers);
     document.getElementById('route-distance').textContent = `${distanceKm.toFixed(2)} км`;
     document.getElementById('route-map-status').textContent = `Маршрут выбран · ${formatCoordinates(routeStart)} → ${formatCoordinates(routeEnd)}`;
     document.getElementById('publish-route').disabled = false;
@@ -150,7 +155,7 @@ map.on('click', event => {
 
     if (corridorCircle) map.removeLayer(corridorCircle);
     corridorCircle = L.circle(event.latlng, {
-        radius: 600, color: '#e29b3b', weight: 1.5, fillColor: '#ffc873', fillOpacity: .15
+        radius: 600, color: '#ffb35c', weight: 1.5, fillColor: '#ffb35c', fillOpacity: .12
     }).addTo(map);
     L.marker(event.latlng, {icon: pickupIcon}).addTo(pickupMarkers).bindPopup('Выбранная точка посадки').openPopup();
     document.querySelectorAll('.pickup-lat').forEach(input => input.value = event.latlng.lat.toFixed(6));
