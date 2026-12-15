@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101815">
+    <title>JolShare KG — город едет вместе</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{font-family:"DM Sans",sans-serif;color:#14211c;background:#f4f6f2}
+        h1,h2,h3,.brand{font-family:"Manrope",sans-serif}
+        .map-frame{height:490px}
+        .leaflet-container{font-family:"DM Sans",sans-serif}
+        .route-card{transition:transform .18s ease,box-shadow .18s ease}
+        .route-card:hover{transform:translateY(-2px);box-shadow:0 18px 40px #10221912}
+        .leaflet-popup-content-wrapper{border-radius:16px}
+        @media(max-width:640px){.map-frame{height:380px}}
+    </style>
+</head>
+<body>
+<header class="bg-[#101815] text-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
+        <a href="/" class="brand flex items-center gap-3 text-xl font-extrabold tracking-tight">
+            <span class="grid h-10 w-10 place-items-center rounded-2xl bg-[#a7f3c4] text-lg text-[#10231a]">J</span>
+            JolShare <span class="text-[#a7f3c4]">KG</span>
+        </a>
+        <div class="flex flex-wrap gap-3 text-sm">
+            <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-2">
+                <span class="text-white/55">CO₂ сэкономлено</span>
+                <strong class="ml-2 text-[#a7f3c4]" th:text="${#numbers.formatDecimal(co2Kg,1,1)} + ' кг'">0.0 кг</strong>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-2">
+                <span class="text-white/55">Выручка платформы</span>
+                <strong class="ml-2 text-white" th:text="${platformRevenue} + ' сом'">0 сом</strong>
+            </div>
+            <a th:if="${currentUser == null}" href="/login" class="rounded-xl bg-white/10 px-4 py-2 font-semibold hover:bg-white/15">Войти</a>
+            <a th:if="${currentUser == null}" href="/register" class="rounded-xl bg-[#a7f3c4] px-4 py-2 font-bold text-[#153423] hover:bg-[#c1f8d4]">Регистрация</a>
+            <a th:if="${currentUser != null}" href="/profile" class="rounded-xl bg-white/10 px-4 py-2 font-semibold hover:bg-white/15" th:text="${currentUser.fullName}">Профиль</a>
+            <form th:if="${currentUser != null}" action="/logout" method="post">
+                <button class="rounded-xl bg-white/10 px-4 py-2 font-semibold hover:bg-white/15">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-5 pb-16 pt-9 lg:px-8">
+    <section class="mb-8 grid items-end gap-6 md:grid-cols-[1fr_auto]">
+        <div>
+            <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-[#def8e8] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#167747]">
+                <span class="h-2 w-2 rounded-full bg-[#20a665]"></span> Бишкек едет вместе
+            </div>
+            <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-[#132019] sm:text-5xl">
+                Меньше пробок.<br><span class="text-[#28a76a]">Больше общего пути.</span>
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-7 text-[#68756e]">Для жителей микрорайонов, жилмассивов и центра: находите соседей, коллег и попутчиков на одном маршруте. Удобная посадка, честная цена и меньше выхлопа.</p>
+        </div>
+        <a href="#rides" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#16231d] px-5 py-3 font-semibold text-white hover:bg-[#263b30]">Найти поездку <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <div th:if="${success}" class="mb-5 rounded-2xl border border-[#b8ebca] bg-[#e8f9ee] px-5 py-3 text-sm font-semibold text-[#176b3e]" th:text="${success}"></div>
+    <div th:if="${error}" class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-800" th:text="${error}"></div>
+
+    <section class="grid gap-6 lg:grid-cols-[1.42fr_.88fr]">
+        <div class="overflow-hidden rounded-[26px] border border-[#e4e9e3] bg-white p-3 shadow-sm">
+            <div class="flex items-center justify-between px-3 pb-3 pt-1">
+                <div><h2 class="font-bold text-[#15231b]">Карта поездок</h2><p class="mt-1 text-xs text-[#87928b]">В режиме водителя выберите на карте точки А и Б</p></div>
+                <span class="rounded-full bg-[#f0f7f1] px-3 py-1.5 text-xs font-semibold text-[#378054]">Бишкек · live</span>
+            </div>
+            <div id="map" class="map-frame overflow-hidden rounded-[20px]"></div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 pb-1 pt-3 text-xs text-[#78847c]">
+                <span class="flex items-center gap-2"><i class="h-1 w-6 rounded-full bg-[#20a665]"></i> Маршрут водителя</span>
+                <span class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-[#f0a346] ring-2 ring-[#f0a346]/20"></i> Точка посадки</span>
+                <span id="pickup-status" class="ml-auto text-[#238251]">Посадка по умолчанию: начало маршрута</span>
+            </div>
+        </div>
+
+        <aside id="rides" class="rounded-[26px] border border-[#e4e9e3] bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+                <div><h2 class="text-xl font-extrabold">Поездки рядом</h2><p class="mt-1 text-sm text-[#849087]">Выберите свой городской коридор</p></div>
+                <span class="rounded-xl bg-[#f3f6f2] px-3 py-2 text-xs font-bold text-[#526159]" th:text="${#lists.size(routes)} + ' поездок'">5 поездок</span>
+            </div>
+            <form action="/" method="get" class="mt-5 flex gap-2">
+                <label class="sr-only" for="search">Поиск района или хаба</label>
+                <input id="search" name="q" th:value="${query}" placeholder="Район или хаб, например Асанбай"
+                       class="min-w-0 flex-1 rounded-xl border border-[#e1e8e1] bg-[#fafcf9] px-4 py-3 text-sm outline-none focus:border-[#55bd81]">
+                <button class="rounded-xl bg-[#16231d] px-4 text-sm font-semibold text-white" type="submit">Найти</button>
+            </form>
+
+            <div class="mt-4 space-y-3">
+                <article th:each="route : ${routes}" th:attr="data-route-id=${route.id}"
+                         class="route-card cursor-pointer rounded-2xl border border-[#e7ece6] p-4" onclick="focusRoute(this.dataset.routeId)">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#23342a]">
+                                <span th:text="${route.originDistrict}">Асанбай</span><span class="text-[#a0aaa3]">→</span>
+                                <span th:text="${route.destinationHub}">Ала-Тоо</span>
+                            </div>
+                            <div class="mt-2 text-xs text-[#77847b]" th:text="${route.departureTime} + ' · свободно мест: ' + ${route.freeSeats}">08:10 · свободно мест: 2</div>
+                        </div>
+                        <strong class="whitespace-nowrap text-lg font-extrabold text-[#218553]" th:text="${route.seatPriceSom} + ' сом'">110 сом</strong>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span th:if="${route.driver.idVerified}" class="rounded-full bg-[#eaf8ef] px-2.5 py-1 font-semibold text-[#27814e]">ID: формат проверен ✓</span>
+                        <span th:if="${route.driver.licenseVerified}" class="rounded-full bg-[#eaf8ef] px-2.5 py-1 font-semibold text-[#27814e]">ВУ: формат проверен ✓</span>
+                        <span class="text-[#77847b]" th:text="'Надёжность ' + ${route.driver.trustScore} + '/100'">Надёжность 98/100</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between border-t border-[#edf0ec] pt-3">
+                        <span class="text-xs text-[#78847c]" th:text="${route.driver.fullName} + ' · ' + ${route.driver.carDetails}">Водитель · авто</span>
+                        <form th:if="${canReserve}" th:action="@{/reserve/{id}(id=${route.id})}" method="post" onclick="event.stopPropagation()">
+                            <input class="pickup-lat" type="hidden" name="pickupLat" th:value="${route.originLat}">
+                            <input class="pickup-lng" type="hidden" name="pickupLng" th:value="${route.originLng}">
+                            <button type="submit" class="rounded-lg bg-[#c9f3d7] px-3 py-2 text-xs font-bold text-[#155a35] hover:bg-[#aaf0c1]">Занять место</button>
+                        </form>
+                        <a th:unless="${canReserve}" href="/login" onclick="event.stopPropagation()"
+                           class="rounded-lg bg-[#eef4ee] px-3 py-2 text-xs font-bold text-[#526159] hover:bg-[#e1eee3]">Войти, чтобы занять</a>
+                    </div>
+                </article>
+                <div th:if="${#lists.isEmpty(routes)}" class="rounded-2xl bg-[#f5f8f4] p-5 text-sm text-[#6e7c72]">По этому запросу поездок нет. Попробуйте другой район или хаб.</div>
+            </div>
+        </aside>
+    </section>
+
+    <section class="mt-7 grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
+        <div class="rounded-[26px] bg-[#14211b] p-6 text-white sm:p-7">
+            <div class="text-xs font-bold uppercase tracking-[.16em] text-[#87d9a5]">Для водителей</div>
+            <h2 class="mt-2 text-2xl font-extrabold">Выберите путь на карте</h2>
+            <p class="mt-2 text-sm leading-6 text-white/60">Первый клик задаёт точку А, второй — точку Б. Длина маршрута рассчитывается автоматически.</p>
+            <form th:if="${canPublishRoute}" id="route-form" action="/routes" method="post" class="mt-5 grid grid-cols-2 gap-3">
+                <label class="col-span-2 text-xs text-white/70">Откуда · район или ориентир
+                    <input id="origin-label" name="originDistrict" required maxlength="100" placeholder="Например, Ак-Орго"
+                           class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#20332a] px-3 py-3 text-sm text-white placeholder:text-white/40">
+                </label>
+                <label class="col-span-2 text-xs text-white/70">Куда · район или ориентир
+                    <input id="destination-label" name="destinationHub" required maxlength="100" placeholder="Например, Филармония"
+                           class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#20332a] px-3 py-3 text-sm text-white placeholder:text-white/40">
+                </label>
+                <input id="start-lat" name="startLat" type="hidden" required>
+                <input id="start-lng" name="startLng" type="hidden" required>
+                <input id="end-lat" name="endLat" type="hidden" required>
+                <input id="end-lng" name="endLng" type="hidden" required>
+                <div class="col-span-2 flex flex-wrap gap-2">
+                    <button id="choose-route-points" type="button" class="rounded-xl bg-[#284136] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#345344]">Выбрать А и Б на карте</button>
+                    <button id="reset-route-points" type="button" class="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/80 hover:bg-white/10">Сбросить точки</button>
+                </div>
+                <div class="col-span-2 rounded-xl bg-white/5 px-4 py-3 text-sm">
+                    <span id="route-map-status" class="text-white/70">Точки маршрута не выбраны</span>
+                    <span class="ml-2 font-bold text-[#a7f3c4]">Дистанция: <span id="route-distance">—</span></span>
+                </div>
+                <label class="text-xs text-white/70">Время выезда<input name="departureTime" type="time" value="08:30" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#20332a] px-3 py-3 text-sm text-white"></label>
+                <label class="text-xs text-white/70">Свободные места<input name="freeSeats" type="number" min="1" max="7" value="2" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#20332a] px-3 py-3 text-sm text-white"></label>
+                <label class="col-span-2 text-xs text-white/70">Цена за место, сом<input name="seatPriceSom" type="number" min="50" max="500" step="10" value="110" required class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#20332a] px-3 py-3 text-sm text-white"></label>
+                <button id="publish-route" type="submit" disabled class="col-span-2 rounded-xl bg-[#a7f3c4] px-4 py-3 text-sm font-bold text-[#153423] enabled:hover:bg-[#c1f8d4] disabled:cursor-not-allowed disabled:opacity-50">Опубликовать маршрут</button>
+            </form>
+            <div th:unless="${canPublishRoute}" class="mt-5 rounded-2xl bg-white/5 p-5">
+                <p class="text-sm leading-6 text-white/75">Чтобы опубликовать поездку, создайте аккаунт водителя. Выбирать начало и конец пути можно в любой точке города.</p>
+                <a href="/register" class="mt-4 inline-flex rounded-xl bg-[#a7f3c4] px-4 py-3 text-sm font-bold text-[#153423] hover:bg-[#c1f8d4]">Зарегистрироваться водителем</a>
+            </div>
+        </div>
+        <div class="rounded-[26px] border border-[#e4e9e3] bg-white p-6 shadow-sm sm:p-7">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div><div class="text-xs font-bold uppercase tracking-[.16em] text-[#25834f]">Прозрачная экономика</div><h2 class="mt-2 text-2xl font-extrabold">Эффект JolShare</h2></div>
+                <div class="rounded-xl bg-[#f0f7f1] px-3 py-2 text-xs font-semibold text-[#52715d]">15% комиссии с брони</div>
+            </div>
+            <div class="mt-5 grid grid-cols-3 gap-3">
+                <div class="rounded-2xl bg-[#f5f8f4] p-4"><div class="text-xs text-[#738078]">Предотвращено CO₂</div><strong class="mt-2 block text-xl font-extrabold text-[#218553]" th:text="${#numbers.formatDecimal(co2Kg,1,1)} + ' кг'">0 кг</strong></div>
+                <div class="rounded-2xl bg-[#f5f8f4] p-4"><div class="text-xs text-[#738078]">Комиссия</div><strong class="mt-2 block text-xl font-extrabold text-[#14211b]" th:text="${platformRevenue} + ' сом'">0 сом</strong></div>
+                <div class="rounded-2xl bg-[#f5f8f4] p-4"><div class="text-xs text-[#738078]">Бронирований</div><strong class="mt-2 block text-xl font-extrabold text-[#14211b]" th:text="${#lists.size(reservations)} + '+'">0</strong></div>
+            </div>
+            <h3 class="mt-6 text-sm font-bold">Последние бронирования</h3>
+            <div class="mt-2 divide-y divide-[#edf0ec]">
+                <div th:each="booking : ${reservations}" class="flex items-center justify-between gap-3 py-3">
+                    <div><div class="text-sm font-semibold text-[#28372e]" th:text="${booking.route.originDistrict} + ' → ' + ${booking.route.destinationHub}">Маршрут</div><div class="mt-1 text-xs text-[#859087]" th:text="${#temporals.format(booking.reservedAt, 'dd.MM · HH:mm')} + ' · экономия пассажира ' + ${booking.passengerSavingSom} + ' сом'">время · экономия</div></div>
+                    <div class="whitespace-nowrap text-right"><strong class="text-sm text-[#25834f]" th:text="'+' + ${booking.platformRevenueSom} + ' сом'">+17 сом</strong><div class="mt-1 text-[10px] text-[#8a958e]">комиссия</div></div>
+                </div>
+                <div th:if="${#lists.isEmpty(reservations)}" class="py-4 text-sm text-[#859087]">История бронирований появится здесь.</div>
+            </div>
+            <p class="mt-3 text-[11px] leading-5 text-[#8b958e]">Оценка экологии использует модель избегаемых выбросов 120 г CO₂ на км общей поездки; цена такси для сравнения — 300 сом в час пик.</p>
+        </div>
+    </section>
+    <footer class="mt-8 flex flex-wrap justify-between gap-2 border-t border-[#e3e9e2] pt-5 text-xs text-[#839087]"><span>JolShare KG · Бишкек, Кыргызстан</span><span>Для соседей, коллег и всех, кто едет по пути.</span></footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/js/jolshare-map.js"></script>
+</body>
+</html>

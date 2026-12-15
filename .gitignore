@@ -1,0 +1,14 @@
+# Сборка
+target/
+
+# IntelliJ: личные настройки
+.idea/workspace.xml
+.idea/dbnavigator.xml
+*.iml
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+
+# Секреты
+.env

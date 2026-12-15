@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Профиль — JolShare KG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#f4f6f2] font-sans text-[#14211c]">
+<header class="bg-[#101815] px-5 py-4 text-white">
+    <div class="mx-auto flex max-w-3xl items-center justify-between">
+        <a href="/" class="text-xl font-extrabold">JolShare <span class="text-[#a7f3c4]">KG</span></a>
+        <form action="/logout" method="post"><button class="text-sm font-semibold text-white/75 hover:text-white">Выйти</button></form>
+    </div>
+</header>
+<main class="mx-auto max-w-3xl px-5 py-9">
+    <a href="/" class="text-sm font-semibold text-[#218553]">← К поездкам</a>
+    <section class="mt-4 rounded-[26px] border border-[#e4e9e3] bg-white p-6 shadow-sm sm:p-9">
+        <p class="text-xs font-bold uppercase tracking-[.16em] text-[#25834f]">Аккаунт JolShare</p>
+        <h1 class="mt-2 text-3xl font-extrabold" th:text="${profile.fullName}">Имя участника</h1>
+        <div class="mt-2 text-sm text-[#738078]" th:text="${profile.phoneNumber}">+996...</div>
+        <div class="mt-5 flex flex-wrap gap-2">
+            <span th:if="${profile.idVerified}" class="rounded-full bg-[#eaf8ef] px-3 py-1.5 text-xs font-bold text-[#27814e]">ID: формат проверен ✓</span>
+            <span th:if="${profile.memberType.name() == 'DRIVER' and profile.licenseVerified}" class="rounded-full bg-[#eaf8ef] px-3 py-1.5 text-xs font-bold text-[#27814e]">ВУ: формат проверен ✓</span>
+            <span th:if="${profile.memberType.name() == 'PASSENGER'}" class="rounded-full bg-[#f0f3f0] px-3 py-1.5 text-xs font-bold text-[#59675e]">Пассажир</span>
+            <span th:if="${profile.memberType.name() == 'DRIVER'}" class="rounded-full bg-[#f0f3f0] px-3 py-1.5 text-xs font-bold text-[#59675e]">Водитель</span>
+        </div>
+        <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl bg-[#f5f8f4] p-4">
+                <div class="text-xs text-[#738078]">ID-паспорт</div>
+                <div class="mt-1 font-semibold" th:text="${profile.idPassportLastFour == null ? 'Не указан' : '•••• ' + profile.idPassportLastFour}">•••• 1234</div>
+            </div>
+            <div th:if="${profile.memberType.name() == 'DRIVER'}" class="rounded-2xl bg-[#f5f8f4] p-4">
+                <div class="text-xs text-[#738078]">Водительское удостоверение</div>
+                <div class="mt-1 font-semibold" th:text="${profile.driverLicenseLastFour == null ? 'Не указано' : '•••• ' + profile.driverLicenseLastFour}">•••• 1234</div>
+            </div>
+            <div th:if="${profile.memberType.name() == 'DRIVER'}" class="rounded-2xl bg-[#f5f8f4] p-4">
+                <div class="text-xs text-[#738078]">Автомобиль</div>
+                <div class="mt-1 font-semibold" th:text="${profile.carDetails} + ' · ' + ${profile.plateNumber}">Автомобиль</div>
+            </div>
+        </div>
+        <p class="mt-6 text-xs leading-5 text-[#7b877f]">Метка подтверждает только корректность формата введённых данных. Подлинность документов не сверялась с государственным реестром.</p>
+        <a href="/" class="mt-6 inline-flex rounded-xl bg-[#16231d] px-5 py-3 font-bold text-white hover:bg-[#263b30]">Открыть поездки</a>
+    </section>
+</main>
+</body>
+</html>
