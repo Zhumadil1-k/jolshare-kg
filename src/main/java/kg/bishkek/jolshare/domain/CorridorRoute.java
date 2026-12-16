@@ -50,9 +50,23 @@ public class CorridorRoute {
     @Positive
     private double totalDistanceKm;
 
+    private Double pickupLat;
+    private Double pickupLng;
+    @Column(length = 240)
+    private String pickupHint;
+
     public CorridorRoute(CommuterProfile driver, String originDistrict, String destinationHub,
                          double originLat, double originLng, double destLat, double destLng,
                          LocalTime departureTime, int freeSeats, int seatPriceSom, double totalDistanceKm) {
+        this(driver, originDistrict, destinationHub, originLat, originLng, destLat, destLng,
+                departureTime, freeSeats, seatPriceSom, totalDistanceKm,
+                originLat, originLng, "у начальной точки маршрута");
+    }
+
+    public CorridorRoute(CommuterProfile driver, String originDistrict, String destinationHub,
+                         double originLat, double originLng, double destLat, double destLng,
+                         LocalTime departureTime, int freeSeats, int seatPriceSom, double totalDistanceKm,
+                         double pickupLat, double pickupLng, String pickupHint) {
         this.driver = driver;
         this.originDistrict = originDistrict;
         this.destinationHub = destinationHub;
@@ -64,5 +78,8 @@ public class CorridorRoute {
         this.freeSeats = freeSeats;
         this.seatPriceSom = seatPriceSom;
         this.totalDistanceKm = totalDistanceKm;
+        this.pickupLat = pickupLat;
+        this.pickupLng = pickupLng;
+        this.pickupHint = pickupHint;
     }
 }

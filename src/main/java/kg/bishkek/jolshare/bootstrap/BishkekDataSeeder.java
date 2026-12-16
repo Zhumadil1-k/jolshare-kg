@@ -42,11 +42,11 @@ public class BishkekDataSeeder implements CommandLineRunner {
         if (routes.count() > 0) return;
 
         List<CommuterProfile> drivers = profiles.saveAll(List.of(
-                demoDriver("Айбек Садыков", "Бишкек, Арча-Бешик", 96, "Toyota Prius", "01 KG 555 BSH", "AN0000001", "KG00000001"),
-                demoDriver("Айдана Осмонова", "Бишкек, жилмассив Джал", 94, "Honda Fit", "01 KG 284 ABC", "AN0000002", "KG00000002"),
-                demoDriver("Бакыт Токтогулов", "Бишкек, Восток-5", 95, "Hyundai Sonata", "01 KG 713 DCE", "AN0000003", "KG00000003"),
-                demoDriver("Нурзат Ибраимова", "Бишкек, мкр. Асанбай", 99, "Toyota Aqua", "01 KG 421 FGH", "AN0000004", "KG00000004"),
-                demoDriver("Эрмек Жумабеков", "Бишкек, Ак-Орго", 92, "Kia Rio", "01 KG 806 JKL", "AN0000005", "KG00000005")
+                demoDriver("Айбек Садыков", "Бишкек, Арча-Бешик", 96, "Toyota Prius", "01 KG 555 BSH", "AN0000001", "KG00000001", "/images/driver-aibek.svg"),
+                demoDriver("Айдана Осмонова", "Бишкек, жилмассив Джал", 94, "Honda Fit", "01 KG 284 ABC", "AN0000002", "KG00000002", "/images/driver-aidana.svg"),
+                demoDriver("Бакыт Токтогулов", "Бишкек, Восток-5", 95, "Hyundai Sonata", "01 KG 713 DCE", "AN0000003", "KG00000003", "/images/driver-bakyt.svg"),
+                demoDriver("Нурзат Ибраимова", "Бишкек, мкр. Асанбай", 99, "Toyota Aqua", "01 KG 421 FGH", "AN0000004", "KG00000004", "/images/driver-nurzat.svg"),
+                demoDriver("Эрмек Жумабеков", "Бишкек, Ак-Орго", 92, "Kia Rio", "01 KG 806 JKL", "AN0000005", "KG00000005", "/images/driver-ermek.svg")
         ));
         CommuterProfile passenger = profiles.save(demoPassenger());
 
@@ -75,7 +75,8 @@ public class BishkekDataSeeder implements CommandLineRunner {
     }
 
     private CommuterProfile demoDriver(String name, String neighborhood, int trustScore, String car,
-                                       String plate, String fakePassportNumber, String fakeLicenseNumber) {
+                                       String plate, String fakePassportNumber, String fakeLicenseNumber,
+                                       String photoUrl) {
         CommuterProfile profile = new CommuterProfile(name, MemberType.DRIVER, neighborhood,
                 trustScore, car, plate);
         var idStamp = documentVerification.verifyIdPassport(fakePassportNumber);
@@ -86,6 +87,7 @@ public class BishkekDataSeeder implements CommandLineRunner {
         profile.setDriverLicenseFingerprint(licenseStamp.fingerprint());
         profile.setDriverLicenseLastFour(licenseStamp.lastFour());
         profile.setLicenseVerified(true);
+        profile.setPhotoUrl(photoUrl);
         return profile;
     }
 

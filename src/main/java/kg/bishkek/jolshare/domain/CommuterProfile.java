@@ -37,6 +37,9 @@ public class CommuterProfile {
     private String carDetails;
     private String plateNumber;
 
+    @Column(length = 512)
+    private String photoUrl;
+
     @Column(unique = true)
     private String phoneNumber;
 

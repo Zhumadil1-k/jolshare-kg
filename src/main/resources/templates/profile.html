@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050d0a">
     <title>Профиль — JolShare KG</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=11">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/jolshare.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Unbounded:wght@500;600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/jolshare.css?v=14">
 </head>
 <body>
 <header class="nav">
     <div class="wrap nav-inner">
-        <a href="/" class="brand"><span class="brand-mark">J</span>JolShare <span class="brand-kg">KG</span></a>
+        <a href="/" class="brand"><img class="brand-mark" src="/img/logo.svg?v=11" alt="" width="40" height="40"><span>JOL<span class="brand-kg">Share</span></span></a>
         <form action="/logout" method="post"><button class="btn btn-outline">Выйти</button></form>
     </div>
 </header>
@@ -21,7 +22,10 @@
     <a href="/" class="back reveal">← К поездкам</a>
     <section class="card auth-card reveal d1">
         <div class="profile-head">
-            <div class="avatar-lg" th:text="${#strings.substring(profile.fullName,0,1)}">А</div>
+            <img th:if="${profile.memberType.name() == 'DRIVER'}" class="avatar-lg avatar-photo"
+                 th:src="${#strings.isEmpty(profile.photoUrl) ? '/images/driver-avatar.svg' : profile.photoUrl}"
+                 onerror="this.onerror=null;this.src='/images/driver-avatar.svg'" alt="Фото водителя">
+            <div th:unless="${profile.memberType.name() == 'DRIVER'}" class="avatar-lg" th:text="${#strings.substring(profile.fullName,0,1)}">А</div>
             <div>
                 <div class="kicker">Аккаунт JolShare</div>
                 <h1 style="margin-top:6px" th:text="${profile.fullName}">Имя участника</h1>

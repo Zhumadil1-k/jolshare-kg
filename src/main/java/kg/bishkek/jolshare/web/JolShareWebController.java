@@ -12,6 +12,7 @@ import kg.bishkek.jolshare.repository.CommuterProfileRepository;
 import kg.bishkek.jolshare.repository.CorridorRouteRepository;
 import kg.bishkek.jolshare.repository.SeatReservationRepository;
 import kg.bishkek.jolshare.service.DocumentVerificationService;
+import kg.bishkek.jolshare.service.DriverPhotoStorageService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -41,12 +44,14 @@ public class JolShareWebController {
     private final GeoCorridorMatcher matcher;
     private final BishkekEcoAndEconomyCalculator calculator;
     private final DocumentVerificationService documentVerification;
+    private final DriverPhotoStorageService photoStorage;
     private final PasswordEncoder passwordEncoder;
 
     public JolShareWebController(CorridorRouteRepository routes, CommuterProfileRepository profiles,
                                  SeatReservationRepository reservations, GeoCorridorMatcher matcher,
                                  BishkekEcoAndEconomyCalculator calculator,
                                  DocumentVerificationService documentVerification,
+                                 DriverPhotoStorageService photoStorage,
                                  PasswordEncoder passwordEncoder) {
         this.routes = routes;
         this.profiles = profiles;
@@ -54,6 +59,7 @@ public class JolShareWebController {
         this.matcher = matcher;
         this.calculator = calculator;
         this.documentVerification = documentVerification;
+        this.photoStorage = photoStorage;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -90,7 +96,9 @@ public class JolShareWebController {
     @PostMapping("/register")
     @Transactional
     public String register(@ModelAttribute("registrationForm") @Valid RegistrationForm form,
-                           BindingResult bindingResult, HttpSession session, Model model) {
+                           BindingResult bindingResult,
+                           @RequestParam(value = "driverPhoto", required = false) MultipartFile driverPhoto,
+                           HttpSession session, Model model) throws IOException {
         if (form.getMemberType() == MemberType.DRIVER) {
             if (form.getDriverLicenseNumber() == null || form.getDriverLicenseNumber().isBlank()) {
                 bindingResult.rejectValue("driverLicenseNumber", "required", "Укажите номер водительского удостоверения.");
@@ -129,6 +137,17 @@ public class JolShareWebController {
             }
         }
 
+        DriverPhotoStorageService.PreparedPhoto preparedPhoto = null;
+        if (form.getMemberType() == MemberType.DRIVER && driverPhoto != null && !driverPhoto.isEmpty()) {
+            try {
+                preparedPhoto = photoStorage.validate(driverPhoto);
+            } catch (IllegalArgumentException exception) {
+                bindingResult.reject("driverPhoto", exception.getMessage());
+            } catch (IOException exception) {
+                bindingResult.reject("driverPhoto", "Не удалось прочитать загруженное изображение.");
+            }
+        }
+
         if (form.getPhoneNumber() != null && profiles.existsByPhoneNumber(form.getPhoneNumber().trim())) {
             bindingResult.rejectValue("phoneNumber", "duplicate", "Этот номер телефона уже зарегистрирован.");
         }
@@ -153,6 +172,9 @@ public class JolShareWebController {
         profile.setIdPassportFingerprint(idStamp.fingerprint());
         profile.setIdPassportLastFour(idStamp.lastFour());
         profile.setIdVerified(true);
+        if (preparedPhoto != null) {
+            profile.setPhotoUrl(photoStorage.store(preparedPhoto));
+        }
 
         if (form.getMemberType() == MemberType.DRIVER) {
             profile.setDriverLicenseFingerprint(licenseStamp.fingerprint());
@@ -246,6 +268,9 @@ public class JolShareWebController {
                               @RequestParam(name = "endLng") @DecimalMin("-180") @DecimalMax("180") double destLng,
                               @RequestParam @Min(1) @Max(7) int freeSeats,
                               @RequestParam @Min(50) @Max(500) int seatPriceSom,
+                              @RequestParam @DecimalMin("-90") @DecimalMax("90") double pickupLat,
+                              @RequestParam @DecimalMin("-180") @DecimalMax("180") double pickupLng,
+                              @RequestParam(defaultValue = "") @Size(max = 240) String pickupHint,
                               @RequestParam String departureTime, HttpSession session,
                               RedirectAttributes redirect) {
         CommuterProfile driver = currentProfile(session);
@@ -258,6 +283,10 @@ public class JolShareWebController {
             redirect.addFlashAttribute("error", "Выберите обе точки внутри Бишкека на карте.");
             return "redirect:/";
         }
+        if (!isInBishkek(pickupLat, pickupLng)) {
+            redirect.addFlashAttribute("error", "Точка посадки должна находиться внутри Бишкека.");
+            return "redirect:/";
+        }
 
         double distanceKm = matcher.distanceBetweenMeters(originLat, originLng, destLat, destLng) / 1000.0;
         if (distanceKm < 0.1) {
@@ -266,7 +295,8 @@ public class JolShareWebController {
         }
         routes.save(new CorridorRoute(driver, originDistrict.trim(), destinationHub.trim(),
                 originLat, originLng, destLat, destLng, LocalTime.parse(departureTime),
-                freeSeats, seatPriceSom, distanceKm));
+                freeSeats, seatPriceSom, distanceKm, pickupLat, pickupLng,
+                pickupHint.isBlank() ? "Точка посадки рядом с маршрутом" : pickupHint.trim()));
         redirect.addFlashAttribute("success", "Маршрут добавлен: " + String.format("%.1f", distanceKm) + " км.");
         return "redirect:/";
     }

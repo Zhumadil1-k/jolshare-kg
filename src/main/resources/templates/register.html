@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050d0a">
     <title>Регистрация — JolShare KG</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=11">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/jolshare.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Unbounded:wght@500;600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/jolshare.css?v=14">
 </head>
 <body>
 <header class="nav">
     <div class="wrap nav-inner">
-        <a href="/" class="brand"><span class="brand-mark">J</span>JolShare <span class="brand-kg">KG</span></a>
+        <a href="/" class="brand"><img class="brand-mark" src="/img/logo.svg?v=11" alt="" width="40" height="40"><span>JOL<span class="brand-kg">Share</span></span></a>
         <a href="/login" class="btn btn-ghost">Войти</a>
     </div>
 </header>
@@ -24,7 +25,10 @@
         <h1>Создать аккаунт</h1>
         <p class="lead">Для жителей, пассажиров и водителей Бишкека.</p>
 
-        <form th:action="@{/register}" th:object="${registrationForm}" method="post" class="stack">
+        <form th:action="@{/register}" th:object="${registrationForm}" method="post" enctype="multipart/form-data" class="stack">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-err">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Ошибка формы</p>
+            </div>
             <label class="label">ФИО
                 <input th:field="*{fullName}" autocomplete="name" required maxlength="120" class="field">
                 <span th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="err"></span>
@@ -74,6 +78,10 @@
                         <input th:field="*{plateNumber}" id="plate-number" placeholder="01 KG 555 BSH"
                                pattern="[0-9]{2}\sKG\s[0-9]{3}\s[A-Za-z]{3}" class="field field-upper">
                         <span th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}" class="err"></span>
+                    </label>
+                    <label class="label">Фото водителя
+                        <input id="driver-photo" name="driverPhoto" type="file" accept="image/*" class="field">
+                        <span class="hint">Необязательно · PNG или JPEG, до 5 МБ. Если фото нет, покажем аватар.</span>
                     </label>
                 </div>
             </div>
