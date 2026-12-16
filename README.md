@@ -30,10 +30,10 @@ JolShare — веб-сервис, где водитель публикует с�
 Нужен JDK 17 или новее.
 
 ```bash
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 
-Если используете Maven без обёртки, запустите `mvn spring-boot:run`. Можно также открыть `pom.xml` в IntelliJ IDEA и запустить `JolShareApplication`.
+Или откройте `pom.xml` в IntelliJ IDEA и запустите `JolShareApplication`.
 
 После запуска откройте http://localhost:8098
 
@@ -42,7 +42,7 @@ JolShare — веб-сервис, где водитель публикует с�
 Тесты запускаются так:
 
 ```bash
-./mvnw test
+mvn test
 ```
 
 ## Структура кода
