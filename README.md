@@ -1,5 +1,7 @@
 # JolShare KG — попутчики по Бишкеку
 
+**Живое демо:** https://jolshare-kg.onrender.com (бесплатный сервер засыпает — первое открытие может занять до минуты)
+
 Проект для HACK BISHKEK 2026, трек «Mobility & Environment».
 
 ## Проблема
